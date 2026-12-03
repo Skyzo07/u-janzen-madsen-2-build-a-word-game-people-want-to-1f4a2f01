@@ -45,4 +45,4 @@ node serve.ts   # then open http://localhost:8080
 - `game/src/sound.js` — synthesized WebAudio sounds, no audio files
 - `game/src/main.js` — bootstrap, the clock loop, screenshot staging, probe hooks
 - `main.ts` — hands `game/` + `screenshots/` in as the entry (writes `dossier.json`)
-- `screenshots/` — real renders of the game: title, mid-game, mid-case (case file populated), win, lose
+- `screenshots/` — 4 real renders of the game: title, mid-game, win, lose
