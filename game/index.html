@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Vowel Heist — a word game about the vowels that vanished</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f5c542'/%3E%3Ctext x='16' y='23' font-size='20' font-family='Georgia,serif' font-weight='bold' text-anchor='middle' fill='%23191204'%3E?%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ TITLE / HOW TO PLAY ============ -->
+  <section id="screen-title" class="screen">
+    <div class="case-file">
+      <p class="kicker">CASE FILE #0419 &middot; WORD CRIMES DIVISION</p>
+      <h1>THE VOWEL<br>HEIST</h1>
+      <p class="tagline">Somebody stole every vowel in the dictionary.<br>You're the detective putting them back.</p>
+
+      <div class="howto">
+        <h2>How to play</h2>
+        <ol>
+          <li><strong>The thief left the consonants.</strong> Each word shows with its vowels blanked out: <span class="demo">C<span class="demo-blank">?</span>T</span> could be <strong>CAT</strong>, <strong>COT</strong> or <strong>CUT</strong>.</li>
+          <li><strong>Put the vowels back.</strong> Click a blank (or just start typing), then press <strong>A E I O U</strong> on your keyboard or the buttons below. <kbd>Enter</kbd> checks the word.</li>
+          <li><strong>Beat the clock.</strong> Every word has a timer. A wrong check costs 3 seconds; an empty timer costs a heart. Lose all 3 hearts and the case goes cold.</li>
+          <li><strong>Chain the streak.</strong> Solve words in a row for a growing bonus. A <strong>Hint</strong> reveals one vowel for 50 points.</li>
+        </ol>
+        <p class="twist"><strong>The twist:</strong> you never see the vowels at all &mdash; only the consonant skeleton. Guessing <em>which</em> vowels fit is the whole game: one skeleton can hide several words, and only the fastest detective picks the right one.</p>
+        <p class="controls"><strong>Controls:</strong> keyboard A&ndash;Z to fill a blank &middot; <kbd>Backspace</kbd> undo &middot; <kbd>Enter</kbd> check &middot; mouse / touch on the tiles and vowel buttons.</p>
+      </div>
+
+      <div class="mode-row">
+        <button class="mode-btn primary" data-mode="case">▶ Open the Case <span>10 words &middot; win or lose</span></button>
+        <button class="mode-btn" data-mode="endless">∞ Endless Shift <span>until the hearts run out</span></button>
+        <button class="mode-btn" data-mode="daily">☀ Daily Case <span>same words for everyone today</span></button>
+      </div>
+      <p class="best-line" id="best-line"></p>
+    </div>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section id="screen-play" class="screen hidden">
+    <header class="hud">
+      <div class="hud-left">
+        <div class="hud-label">SCORE</div>
+        <div class="hud-value" id="hud-score">0</div>
+      </div>
+      <div class="hud-mid">
+        <div class="hud-label" id="hud-round-label">WORD 1 / 10</div>
+        <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+        <div class="timer-text" id="timer-text">20s</div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-label">HEARTS</div>
+        <div class="hud-value hearts" id="hud-hearts">♥♥♥</div>
+        <div class="hud-label streak-label">STREAK <span id="hud-streak">0</span> <span id="hud-streak-fire" class="fire hidden">🔥</span></div>
+      </div>
+    </header>
+
+    <div class="word-zone">
+      <p class="word-hint-line" id="word-hint-line">Restore the stolen vowels</p>
+      <div class="tiles" id="tiles" aria-label="word tiles"></div>
+      <p class="word-meta" id="word-meta"></p>
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+    </div>
+
+    <div class="vowel-row" id="vowel-row" role="group" aria-label="vowel buttons">
+      <button class="vowel-btn" data-vowel="A">A</button>
+      <button class="vowel-btn" data-vowel="E">E</button>
+      <button class="vowel-btn" data-vowel="I">I</button>
+      <button class="vowel-btn" data-vowel="O">O</button>
+      <button class="vowel-btn" data-vowel="U">U</button>
+    </div>
+
+    <div class="action-row">
+      <button class="action-btn" id="btn-backspace">⌫ Undo</button>
+      <button class="action-btn primary" id="btn-check">✓ Check word</button>
+      <button class="action-btn" id="btn-hint">💡 Hint (−50)</button>
+      <button class="action-btn ghost" id="btn-quit">✕ Quit</button>
+    </div>
+    <p class="play-tip">Type A E I O U &middot; Enter checks &middot; Backspace undoes &middot; H costs a hint</p>
+  </section>
+
+  <!-- ============ END ============ -->
+  <section id="screen-end" class="screen hidden">
+    <div class="case-file">
+      <p class="kicker" id="end-kicker">CASE CLOSED</p>
+      <h1 id="end-title">CASE CRACKED!</h1>
+      <p class="tagline" id="end-tagline"></p>
+      <div class="score-card">
+        <div class="score-big"><span id="end-score">0</span><span class="score-unit">points</span></div>
+        <dl class="score-rows">
+          <div><dt>Words solved</dt><dd id="end-solved">0</dd></div>
+          <div><dt>Best streak</dt><dd id="end-best-streak">0</dd></div>
+          <div><dt>Hints used</dt><dd id="end-hints">0</dd></div>
+          <div><dt>Words missed</dt><dd id="end-missed">0</dd></div>
+        </dl>
+      </div>
+      <p class="solved-list-label">The words you restored</p>
+      <p class="solved-list" id="end-words"></p>
+      <div class="mode-row">
+        <button class="mode-btn primary" id="btn-again">↻ Play again</button>
+        <button class="mode-btn" id="btn-title">⌂ Title screen</button>
+      </div>
+      <p class="best-line" id="end-best-line"></p>
+    </div>
+  </section>
+
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
