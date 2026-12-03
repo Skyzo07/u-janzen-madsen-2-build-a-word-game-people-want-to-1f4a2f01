@@ -50,6 +50,7 @@ function stageEnd(won) {
   const words = pickWords(mulberry32(20261203), 10);
   if (won) {
     game.solved = [...words];
+    game.solvedLog = words.map((word) => ({ word, points: 268 })); // 10 x 268 = 2680
     game.missed = [];
     game.score = 2680;
     game.bestStreak = 7;
@@ -58,6 +59,7 @@ function stageEnd(won) {
     game.hearts = 3;
   } else {
     game.solved = words.slice(0, 4);
+    game.solvedLog = words.slice(0, 4).map((word) => ({ word, points: 160 })); // 4 x 160 = 640
     game.missed = words.slice(4, 7);
     game.score = 640;
     game.bestStreak = 2;
@@ -93,9 +95,34 @@ function stagePlay() {
   renderer.renderAll();
 }
 
+/** Stage a case mid-flight: four words cracked (strip populated), word 5 in
+ *  progress with two vowels restored. Solves through the real game methods. */
+function stageMid() {
+  game.start('case', 20261203);
+  for (let round = 1; round <= 4; round++) {
+    const snap = game.snapshot();
+    for (const blank of snap.blanks) game.fillVowel(snap.word[blank]);
+    game.check();
+    game.advance();
+  }
+  const snap = game.snapshot();
+  const filled = [];
+  for (const blank of snap.blanks.slice(0, 2)) {
+    game.fillVowel(snap.word[blank]);
+    filled.push(snap.word[blank]);
+  }
+  game.timeLeft = 14;
+  renderer.setFeedback(
+    `${filled.length === 1 ? 'One vowel' : 'Two vowels'} home — keep going, detective.`,
+    'info',
+  );
+  renderer.renderAll();
+}
+
 const params = new URLSearchParams(window.location.search);
 const shot = params.get('shot');
 if (shot === 'play') stagePlay();
+else if (shot === 'mid') stageMid();
 else if (shot === 'win') stageEnd(true);
 else if (shot === 'lose') stageEnd(false);
 // shot=start (or none): the title screen, as loaded.
@@ -115,6 +142,7 @@ window.__vowelheist = {
   setHearts: (n) => { game.hearts = n; renderer.renderHud(); },
   mute: (on) => { sound.muted = !!on; },
   stagePlay,
+  stageMid,
   stageWin: () => stageEnd(true),
   stageLose: () => stageEnd(false),
 };

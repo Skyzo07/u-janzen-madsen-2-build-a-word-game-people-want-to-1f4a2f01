@@ -24,6 +24,7 @@
           <li><strong>Put the vowels back.</strong> Click a blank (or just start typing), then press <strong>A E I O U</strong> on your keyboard or the buttons below. <kbd>Enter</kbd> checks the word.</li>
           <li><strong>Beat the clock.</strong> Every word has a timer. A wrong check costs 3 seconds; an empty timer costs a heart. Lose all 3 hearts and the case goes cold.</li>
           <li><strong>Chain the streak.</strong> Solve words in a row for a growing bonus. A <strong>Hint</strong> reveals one vowel for 50 points.</li>
+          <li><strong>Listen to the informant.</strong> Under every word, a tip names <em>another</em> word that hides behind the same skeleton — a second suspect, never the answer. Cracked words pile up in the case file below, with the points each one earned.</li>
         </ol>
         <p class="twist"><strong>The twist:</strong> you never see the vowels at all &mdash; only the consonant skeleton. Guessing <em>which</em> vowels fit is the whole game: one skeleton can hide several words, and only the fastest detective picks the right one.</p>
         <p class="controls"><strong>Controls:</strong> keyboard A&ndash;Z to fill a blank &middot; <kbd>Backspace</kbd> undo &middot; <kbd>Enter</kbd> check &middot; mouse / touch on the tiles and vowel buttons.</p>
@@ -61,6 +62,7 @@
       <p class="word-hint-line" id="word-hint-line">Restore the stolen vowels</p>
       <div class="tiles" id="tiles" aria-label="word tiles"></div>
       <p class="word-meta" id="word-meta"></p>
+      <p class="decoy-line" id="decoy-line"></p>
       <p class="feedback" id="feedback" aria-live="polite"></p>
     </div>
 
@@ -77,6 +79,11 @@
       <button class="action-btn primary" id="btn-check">✓ Check word</button>
       <button class="action-btn" id="btn-hint">💡 Hint (−50)</button>
       <button class="action-btn ghost" id="btn-quit">✕ Quit</button>
+    </div>
+
+    <div class="solved-strip" id="solved-strip">
+      <p class="solved-strip-label">🗂 CASE FILE — WORDS CRACKED <span id="solved-strip-count"></span></p>
+      <p class="solved-chips" id="solved-chips"><span class="solved-empty">Nothing cracked yet — the file is empty.</span></p>
     </div>
     <p class="play-tip">Type A E I O U &middot; Enter checks &middot; Backspace undoes &middot; H costs a hint</p>
   </section>

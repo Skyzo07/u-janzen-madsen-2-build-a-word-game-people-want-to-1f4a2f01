@@ -163,6 +163,11 @@ h1 {
 @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 
 .word-meta { margin: 12px 0 0; color: var(--muted); font-size: 13.5px; min-height: 18px; }
+.decoy-line {
+  margin: 6px auto 0; max-width: 640px;
+  color: var(--gold); font-size: 14px; font-style: italic; line-height: 1.45;
+  min-height: 20px;
+}
 .feedback { margin: 10px 0 0; font-size: 18px; font-weight: 700; min-height: 26px; }
 .feedback.good { color: var(--green); }
 .feedback.bad { color: var(--red); }
@@ -195,6 +200,28 @@ h1 {
 .action-btn.ghost { background: transparent; color: var(--muted); }
 .action-btn:disabled { opacity: .4; cursor: default; }
 .play-tip { text-align: center; color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+
+/* ---- solved-words strip (case file) ---- */
+.solved-strip {
+  margin: 20px auto 0; max-width: 700px;
+  background: rgba(0, 0, 0, .22);
+  border: 1px solid #2c3d68; border-left: 4px solid var(--gold);
+  border-radius: 8px; padding: 12px 16px;
+}
+.solved-strip-label {
+  margin: 0 0 8px; color: var(--gold);
+  font-size: 12px; font-weight: 700; letter-spacing: .16em;
+}
+.solved-strip-label span { color: var(--muted); letter-spacing: .02em; font-weight: 400; }
+.solved-chips { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; min-height: 30px; align-items: center; }
+.solved-empty { color: var(--muted); font-size: 13.5px; font-style: italic; }
+.solved-chip {
+  background: #14532d; border: 1px solid var(--green); border-radius: 7px;
+  padding: 4px 10px; font-size: 14px; letter-spacing: .06em;
+  animation: pop .3s ease;
+}
+.solved-chip b { color: #c9f7d9; font-weight: 800; }
+.solved-chip i { color: var(--gold); font-style: normal; font-weight: 700; font-size: 12.5px; }
 
 /* ---- end screen ---- */
 .score-card {

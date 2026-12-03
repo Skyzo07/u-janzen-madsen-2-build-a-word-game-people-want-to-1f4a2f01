@@ -4,7 +4,7 @@
 // and scores on speed and streak. A wrong check costs 3 seconds; an empty
 // timer costs a heart; three lost hearts end the case.
 
-import { pickWords, lengthForRound, isVowel, VOWELS } from './words.js';
+import { pickWords, lengthForRound, isVowel, VOWELS, decoyFor } from './words.js';
 import { mulberry32 } from './random.js';
 
 export const CASE_WORDS = 10;
@@ -37,7 +37,9 @@ export class VowelHeistGame {
     this.hintsUsed = 0;
     this.hintThisWord = false;
     this.solved = []; // words solved, in order
+    this.solvedLog = []; // { word, points } per solved word, for the case-file strip
     this.missed = []; // words missed (timer ran out)
+    this.decoy = null; // the Informant's Tip: another word behind this skeleton
     this.timeLeft = 0;
     this.timeTotal = 0;
     this.phase = 'idle'; // 'playing' | 'revealed' | 'over'
@@ -64,7 +66,9 @@ export class VowelHeistGame {
     this.bestStreak = 0;
     this.hintsUsed = 0;
     this.solved = [];
+    this.solvedLog = [];
     this.missed = [];
+    this.decoy = null;
     this.won = false;
     this.screen = 'play';
     this.nextWord();
@@ -84,6 +88,7 @@ export class VowelHeistGame {
     }
     this.round += 1;
     this.word = this.words[this.round - 1];
+    this.decoy = decoyFor(this.word);
     this.slots = [...this.word].map((letter) => ({
       letter,
       blank: isVowel(letter),
@@ -174,6 +179,7 @@ export class VowelHeistGame {
     const points = 100 + 10 * Math.ceil(this.timeLeft) + 25 * (this.streak - 1);
     this.score += points;
     this.solved.push(this.word);
+    this.solvedLog.push({ word: this.word, points });
     this.phase = 'revealed';
     this.emit('correct', { points });
     return 'correct';
@@ -256,7 +262,9 @@ export class VowelHeistGame {
       bestStreak: this.bestStreak,
       hintsUsed: this.hintsUsed,
       solved: [...this.solved],
+      solvedLog: this.solvedLog.map((entry) => ({ ...entry })),
       missed: [...this.missed],
+      decoy: this.decoy,
       timeLeft: Math.ceil(this.timeLeft),
       timeTotal: this.timeTotal,
       phase: this.phase,

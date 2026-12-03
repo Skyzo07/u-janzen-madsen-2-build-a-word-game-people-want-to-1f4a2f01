@@ -142,6 +142,43 @@ export const WORDS_BY_LENGTH = {
 export const VOWELS = ['A', 'E', 'I', 'O', 'U'];
 export function isVowel(letter) { return VOWELS.includes(letter); }
 
+/**
+ * The consonant skeleton of a word: vowels replaced by '_', consonants kept.
+ * Two words share a skeleton exactly when one could be mistaken for the
+ * other — CAT, COT and CUT all hide behind C_T.
+ */
+export function skeletonOf(word) {
+  return [...word].map((letter) => (isVowel(letter) ? '_' : letter)).join('');
+}
+
+// Skeleton index, built once, per word length: skeleton -> [words].
+let skeletonIndex = null;
+function buildSkeletonIndex() {
+  skeletonIndex = new Map();
+  for (const len of [4, 5, 6, 7, 8, 9]) {
+    for (const word of WORDS_BY_LENGTH[len]) {
+      const key = `${len}:${skeletonOf(word)}`;
+      if (!skeletonIndex.has(key)) skeletonIndex.set(key, []);
+      skeletonIndex.get(key).push(word);
+    }
+  }
+}
+
+/**
+ * The Informant's Tip: one other word that hides behind the same consonant
+ * skeleton as `word`, or null when no other word fits it. Deterministic —
+ * the first other word in list order — so a Daily Case shows the same tip
+ * to every detective. The decoy is never the target word itself.
+ */
+export function decoyFor(word) {
+  if (!skeletonIndex) buildSkeletonIndex();
+  const mates = skeletonIndex.get(`${word.length}:${skeletonOf(word)}`) || [];
+  for (const mate of mates) {
+    if (mate !== word) return mate;
+  }
+  return null;
+}
+
 /** Word length for a round number (1-based): short words first, longer later. */
 export function lengthForRound(round) {
   if (round <= 2) return 4;

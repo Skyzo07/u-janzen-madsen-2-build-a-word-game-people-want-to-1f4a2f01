@@ -41,6 +41,7 @@ export class Renderer {
         this.renderWord(true);
         this.setFeedback(`✓ Restored! +${detail.points} points`, 'good');
         this.renderHud();
+        this.renderSolvedStrip();
         break;
       case 'miss':
         this.renderWord(false, true);
@@ -103,6 +104,42 @@ export class Renderer {
     const blanks = this.game.slots.filter((s) => s.blank).length;
     $('word-meta').textContent =
       `${total} · ${this.game.word.length} letters · ${blanks} vowel${blanks === 1 ? '' : 's'} stolen`;
+    // The Informant's Tip: one other word behind the same skeleton (never the
+    // answer), or a note when this skeleton has only one suspect.
+    const decoy = this.game.decoy;
+    $('decoy-line').textContent = decoy
+      ? `🕵️ Informant's tip: this skeleton could also be ${decoy} — a second suspect, not the answer.`
+      : `🕵️ Informant's tip: only one word fits this skeleton — a single suspect.`;
+  }
+
+  /** The case-file strip: every word cracked so far, with the points it earned. */
+  renderSolvedStrip() {
+    const g = this.game;
+    const chips = $('solved-chips');
+    chips.innerHTML = '';
+    if (g.solvedLog.length === 0) {
+      const empty = document.createElement('span');
+      empty.className = 'solved-empty';
+      empty.textContent = 'Nothing cracked yet — the file is empty.';
+      chips.appendChild(empty);
+    } else {
+      for (const entry of g.solvedLog) {
+        const chip = document.createElement('span');
+        chip.className = 'solved-chip';
+        const word = document.createElement('b');
+        word.textContent = entry.word;
+        const pts = document.createElement('i');
+        pts.textContent = `+${entry.points}`;
+        chip.appendChild(word);
+        chip.appendChild(document.createTextNode(' '));
+        chip.appendChild(pts);
+        chips.appendChild(chip);
+      }
+    }
+    const total = g.mode === 'endless' ? '' : `/${CASE_WORDS}`;
+    $('solved-strip-count').textContent = g.solvedLog.length > 0
+      ? `(${g.solvedLog.length}${total})`
+      : '';
   }
 
   /** Flash the wrong tiles red, then clear the flash. */
@@ -159,6 +196,7 @@ export class Renderer {
   renderAll() {
     this.renderWord();
     this.renderHud();
+    this.renderSolvedStrip();
   }
 
   /** Fill the end screen: win ("case cracked") or lose ("case went cold"). */
